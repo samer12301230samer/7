@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yosam - منصة التواصل الاجتماعي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-color: #0d8bf2;
+            --secondary-color: #f0f2f5;
+            --background-color: #e9ebee;
+            --card-background: #ffffff;
+            --text-color: #1c1e21;
+            --light-text-color: #606770;
+            --border-color: #ccd0d5;
+            --success-color: #42b983;
+            --danger-color: #e4606d;
+            --chat-width: 320px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* --- Utility Classes --- */
+        .hidden { display: none !important; }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-secondary { background-color: var(--secondary-color); color: var(--text-color); }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn:hover { transform: scale(1.05); }
+        .btn:active { transform: scale(0.98); }
+
+        /* --- Main Layout Container --- */
+        .main-layout-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Login Screen Styles --- */
+        .login-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(to right, #0d8bf2, #5eb3f6);
+            z-index: 2000;
+        }
+        .login-card {
+            background: var(--card-background); padding: 40px; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); text-align: center;
+            width: 100%; max-width: 400px;
+        }
+        .login-card h1 { color: var(--primary-color); margin-bottom: 20px; font-size: 2.5em; }
+        .login-card p { color: var(--light-text-color); margin-bottom: 30px; }
+        .input-group { margin-bottom: 20px; text-align: right; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 16px; }
+        .profile-pic-preview {
+            width: 100px; height: 100px; border-radius: 50%; background-color: #e0e0e0; margin: 20px auto;
+            display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid var(--primary-color);
+        }
+        .profile-pic-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- Header --- */
+        .header {
+            background-color: var(--card-background); padding: 10px 20px; display: flex;
+            justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .header-left, .header-center, .header-right { display: flex; align-items: center; gap: 15px; }
+        .logo { font-size: 32px; font-weight: bold; color: var(--primary-color); text-decoration: none; }
+        .search-bar { position: relative; }
+        .search-bar input { padding: 8px 12px; border-radius: 20px; border: 1px solid var(--border-color); width: 250px; }
+        .search-results {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 100%;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1001;
+        }
+        .search-result-item {
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .search-result-item:hover {
+            background-color: var(--secondary-color);
+        }
+        .nav-icon { font-size: 20px; color: var(--light-text-color); cursor: pointer; }
+        .nav-icon:hover { color: var(--primary-color); }
+        .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px; border-radius: 8px;}
+        .user-info:hover { background-color: var(--secondary-color);}
+        .user-info .user-avatar {
+            width: 35px; height: 35px; border-radius: 50%; background-color: var(--primary-color);
+            display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; overflow: hidden;
+        }
+        .user-info .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .notification-badge { position: relative; }
+        .notification-badge .badge { position: absolute; top: -5px; left: -5px; background-color: red; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* --- Main Body Layout --- */
+        .main-body { display: flex; max-width: 1300px; margin: 20px auto; gap: 20px; padding: 0 20px; }
+        .main-content { flex: 2; }
+        .sidebar { flex: 1; }
+        
+        /* --- Feed View (Default) --- */
+        .feed-view { display: block; }
+        .profile-view { display: none; }
+        
+        /* --- Create Post Box --- */
+        .create-post {
+            background-color: var(--card-background); border-radius: 12px; padding: 15px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        .create-post-header { display: flex; gap: 10px; }
+        .create-post-header .user-avatar { width: 40px; height: 40px; }
+        .create-post-input { flex-grow: 1; }
+        .create-post-input textarea { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 20px; resize: none; font-size: 16px; }
+        .create-post-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+        .audience-selector select { padding: 5px; border-radius: 5px; border: 1px solid var(--border-color); }
+        .post-btn { padding: 8px 20px; }
+
+        /* --- Posts --- */
+        .post {
+            background-color: var(--card-background); border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); margin-bottom: 20px;
+        }
+        .post-header { display: flex; align-items: center; padding: 15px 20px; }
+        .post-avatar {
+            width: 45px; height: 45px; border-radius: 50%; background-color: var(--primary-color);
+            margin-left: 12px; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: white; font-size: 18px; overflow: hidden;
+        }
+        .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .post-info .post-author { font-weight: 600; font-size: 16px; cursor: pointer; }
+        .post-info .post-author:hover { text-decoration: underline; }
+        .post-info .post-time { color: var(--light-text-color); font-size: 13px; }
+        .post-content { padding: 0 0 15px 0; }
+        .post-content p { margin-bottom: 15px; line-height: 1.5; padding: 0 20px; }
+        .post-media-container {
+            width: 100%; max-height: 500px; overflow: hidden; background-color: #000;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .post-media-container img, .post-media-container video {
+            width: 100%; height: 100%; object-fit: contain; display: block;
+        }
+        .post-actions { border-top: 1px solid var(--border-color); padding: 5px; display: flex; justify-content: space-around; }
+        .action-btn {
+            flex: 1; padding: 12px; background: none; border: none; border-radius: 8px;
+            color: var(--light-text-color); font-weight: 600; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 8px;
+        }
+        .action-btn:hover { background-color: var(--secondary-color); }
+        .action-btn.liked { color: var(--primary-color); }
+        .action-btn.kabsa-active { color: #ff4500; }
+        .kabsa-info {
+            font-size: 13px; color: var(--light-text-color); text-align: center; margin-top: 8px;
+            padding: 0 20px 15px; background-color: #f8f9fa; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
+        }
+        .kabsa-info .gems-count { font-weight: bold; color: gold; text-shadow: 1px 1px 1px rgba(0,0,0,0.2); }
+
+        /* --- Profile View --- */
+        .profile-cover {
+            height: 250px;
+            background-color: #ccc;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=1740');
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            margin-bottom: 50px;
+        }
+        .profile-pic-container {
+            position: absolute;
+            bottom: -50px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid var(--card-background);
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 60px;
+            color: white;
+            font-weight: bold;
+        }
+        .profile-pic-container img { width: 100%; height: 100%; object-fit: cover; }
+        .edit-profile-pic, .edit-cover-pic {
+            position: absolute;
+            bottom: 10px;
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .edit-cover-pic { bottom: 10px; right: 10px; left: auto; }
+        .edit-profile-pic { right: 180px; }
+        
+        .profile-details {
+            padding: 20px;
+            background-color: var(--card-background);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .profile-name { font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .profile-bio { color: var(--light-text-color); margin-bottom: 20px; }
+        .profile-actions { display: flex; gap: 10px; }
+        .profile-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        .profile-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--light-text-color);
+            border-bottom: 3px solid transparent;
+        }
+        .profile-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* --- Sidebar Widgets --- */
+        .sidebar-widget {
+            background-color: var(--card-background);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        .sidebar-widget h3 { font-size: 18px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .friends-list ul { list-style: none; }
+        .friends-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; border-radius: 5px;}
+        .friends-list li:hover { background-color: var(--secondary-color); }
+        .friends-list .friend-avatar { width: 35px; height: 35px; border-radius: 50%; background-color: #ddd; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 14px; overflow: hidden;}
+        .friends-list .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .friends-list .friend-name { font-weight: 600; }
+        .online-indicator { width: 10px; height: 10px; background-color: #31a24c; border-radius: 50%; border: 2px solid white; margin-right: auto; }
+        .requests-list .request-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--secondary-color); }
+        .request-info { display: flex; align-items: center; gap: 10px; }
+        .request-info .request-avatar { width: 40px; height: 40px; border-radius: 50%; background-color: #ddd; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; overflow: hidden;}
+        .request-info .request-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .request-actions { display: flex; gap: 5px; }
+        .request-actions button { font-size: 12px; padding: 5px 10px; }
+        
+        /* --- Chat Sidebar --- */
+        .chat-sidebar {
+            width: var(--chat-width);
+            flex-shrink: 0;
+            background-color: var(--card-background);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: 15px;
+            font-weight: bold;
+            font-size: 18px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .chat-friends-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .chat-friend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .chat-friend-item:hover {
+            background-color: var(--secondary-color);
+        }
+        .chat-friend-item.active {
+            background-color: #e7f3ff;
+        }
+        .chat-friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+        }
+        .chat-friend-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .chat-friend-info {
+            flex-grow: 1;
+        }
+        .chat-friend-name {
+            font-weight: 600;
+        }
+        .chat-friend-status {
+            font-size: 12px;
+            color: var(--light-text-color);
+        }
+        .chat-window {
+            position: fixed;
+            bottom: 0;
+            left: 20px;
+            width: 300px;
+            height: 400px;
+            background-color: var(--card-background);
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            z-index: 1001;
+        }
+        .chat-window-header {
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .chat-window-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-message {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 15px;
+            line-height: 1.4;
+        }
+        .chat-message.sent {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .chat-message.received {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .chat-window-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .chat-window-input input {
+            flex-grow: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 12px;
+        }
+        .chat-window-input button {
+            margin-right: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <h1>Yosam</h1>
+            <p>منصة التواصل الاجتماعي الجديدة</p>
+            <form id="loginForm">
+                <div class="profile-pic-preview" id="profilePicPreview">
+                    <i class="fa-solid fa-user fa-2x" style="color: #aaa;"></i>
+                </div>
+                <div class="input-group">
+                    <label for="profilePicInput">صورة شخصية (اختياري)</label>
+                    <input type="file" id="profilePicInput" accept="image/*">
+                </div>
+                <div class="input-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="login-btn btn btn-primary">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Layout -->
+    <div id="app" class="main-layout-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <a href="#" class="logo">Yosam</a>
+            </div>
+            <div class="header-center">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="البحث في Yosam">
+                    <div id="searchResults" class="search-results hidden"></div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="nav-icon notification-badge" onclick="showView('friends')">
+                    <i class="fa-solid fa-user-group"></i>
+                    <span class="badge hidden" id="friendsRequestBadge">0</span>
+                </div>
+                <div class="user-info" onclick="goToProfile()">
+                    <div class="user-avatar" id="headerAvatar"></div>
+                    <span id="displayUsername">المستخدم</span>
+                </div>
+                <button class="btn btn-danger" onclick="logout()">خروج</button>
+            </div>
+        </header>
+
+        <!-- Main Body Content -->
+        <div class="main-body">
+            <main class="main-content">
+                <!-- Feed View -->
+                <div id="feedView" class="feed-view">
+                    <div class="create-post">
+                        <div class="create-post-header">
+                            <div class="user-avatar" id="createPostAvatar"></div>
+                            <div class="create-post-input">
+                                <textarea id="postText" placeholder="ما الذي يدور في ذهنك؟"></textarea>
+                            </div>
+                        </div>
+                        <div class="create-post-actions">
+                            <div class="file-inputs">
+                                <label for="postImage"><i class="fa-solid fa-image"></i> صورة</label>
+                                <input type="file" id="postImage" accept="image/*">
+                                <label for="postVideo"><i class="fa-solid fa-video"></i> فيديو</label>
+                                <input type="file" id="postVideo" accept="video/*">
+                            </div>
+                            <div class="audience-selector">
+                                <select id="postAudience">
+                                    <option value="public">عام</option>
+                                    <option value="friends">الأصدقاء فقط</option>
+                                    <option value="private">أنا فقط</option>
+                                </select>
+                            </div>
+                            <button class="post-btn btn btn-primary" onclick="addPost()">نشر</button>
+                        </div>
+                    </div>
+                    <div id="postsContainer"></div>
+                </div>
+
+                <!-- Profile View -->
+                <div id="profileView" class="profile-view">
+                    <div class="profile-cover" id="profileCover">
+                        <div class="profile-pic-container" id="profilePageAvatar"></div>
+                        <label for="profilePicEditInput" class="edit-profile-pic">تعديل الصورة</label>
+                        <input type="file" id="profilePicEditInput" accept="image/*" style="display:none;" onchange="updateProfilePic(event)">
+                        <label for="coverPicInput" class="edit-cover-pic">تعديل الغلاف</label>
+                        <input type="file" id="coverPicInput" accept="image/*" style="display:none;" onchange="updateCoverPhoto(event)">
+                    </div>
+                    <div class="profile-details">
+                        <div class="profile-name" id="profilePageName"></div>
+                        <div class="profile-bio">هذا هو وصف ملفي الشخصي. يمكنني تغييره لاحقاً.</div>
+                        <div class="profile-actions">
+                            <button class="btn btn-primary" id="addFriendBtn" style="display:none;">إضافة صديق</button>
+                            <button class="btn btn-secondary" onclick="showView('feed')">العودة إلى الخلاصة</button>
+                        </div>
+                    </div>
+                    <div class="profile-tabs">
+                        <div class="profile-tab active" onclick="switchProfileTab('posts')">المنشورات</div>
+                        <div class="profile-tab" onclick="switchProfileTab('about')">نبذة عني</div>
+                        <div class="profile-tab" onclick="switchProfileTab('friends')">الأصدقاء</div>
+                    </div>
+                    <div id="profilePostsContainer"></div>
+                </div>
+            </main>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-widget friends-list">
+                    <h3>الأصدقاء</h3>
+                    <ul id="friendsListWidget"></ul>
+                </div>
+                <div class="sidebar-widget requests-list">
+                    <h3>طلبات الصداقة</h3>
+                    <div id="requestsListWidget"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Chat Sidebar -->
+    <div id="chatSidebar" class="chat-sidebar hidden">
+        <div class="chat-header">الدردشة</div>
+        <div class="chat-friends-list" id="chatFriendsList"></div>
+    </div>
+
+    <!-- Chat Window (will be added dynamically) -->
+    <div id="chatWindowContainer"></div>
+
+    <!-- Hidden Audio Elements -->
+    <audio id="likeSound" src="https://www.myinstants.com/media/sounds/like-sound-effect.mp3" preload="auto"></audio>
+    <audio id="kabsaSound" src="https://www.myinstants.com/media/sounds/punch-sound-effect.mp3" preload="auto"></audio>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+
+    <script>
+        // --- Firebase Configuration ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSZh5rKmpGeF8jEg1oJMME4rN9ftTr3VY",
+            authDomain: "chatsam333-b049e.firebaseapp.com",
+            databaseURL: "https://chatsam333-b049e-default-rtdb.firebaseio.com",
+            projectId: "chatsam333-b049e",
+            storageBucket: "chatsam333-b049e.firebasestorage.app",
+            messagingSenderId: "109894176505",
+            appId: "1:109894176505:web:996c6082fd7b6cac615c28"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // --- State Management ---
+        let state = {
+            currentUser: null,
+            allUsers: [],
+            posts: [],
+            friends: [],
+            friendRequests: [],
+            chats: {}
+        };
+
+        // --- DOM Elements ---
+        const loginScreen = document.getElementById('loginScreen');
+        const app = document.getElementById('app');
+        const loginForm = document.getElementById('loginForm');
+        const displayUsername = document.getElementById('displayUsername');
+        const postsContainer = document.getElementById('postsContainer');
+        const profilePicInput = document.getElementById('profilePicInput');
+        const profilePicPreview = document.getElementById('profilePicPreview');
+        const headerAvatar = document.getElementById('headerAvatar');
+        const createPostAvatar = document.getElementById('createPostAvatar');
+        const feedView = document.getElementById('feedView');
+        const profileView = document.getElementById('profileView');
+        const profilePageAvatar = document.getElementById('profilePageAvatar');
+        const profilePageName = document.getElementById('profilePageName');
+        const profilePageCover = document.getElementById('profileCover');
+        const profilePostsContainer = document.getElementById('profilePostsContainer');
+        const friendsListWidget = document.getElementById('friendsListWidget');
+        const requestsListWidget = document.getElementById('requestsListWidget');
+        const friendsRequestBadge = document.getElementById('friendsRequestBadge');
+        const chatSidebar = document.getElementById('chatSidebar');
+        const chatFriendsList = document.getElementById('chatFriendsList');
+        const chatWindowContainer = document.getElementById('chatWindowContainer');
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const addFriendBtn = document.getElementById('addFriendBtn');
+
+        let postIdCounter = 1;
+        let activeChatFriendId = null;
+        let viewedProfileUserId = null;
+
+        // --- Firebase Listeners ---
+        function setupFirebaseListeners() {
+            db.collection('posts').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
+                state.posts = [];
+                snapshot.forEach(doc => {
+                    state.posts.push({ id: doc.id, ...doc.data() });
+                });
+                renderAllPosts();
+                if (viewedProfileUserId) {
+                    renderProfilePosts();
+                }
+            });
+
+            db.collection('friendRequests').where('to', '==', state.currentUser.id).onSnapshot(snapshot => {
+                state.friendRequests = [];
+                snapshot.forEach(doc => {
+                    state.friendRequests.push({ id: doc.id, ...doc.data() });
+                });
+                renderFriendRequests();
+            });
+            
+            db.collection('users').doc(state.currentUser.id).collection('friends').onSnapshot(snapshot => {
+                state.friends = [];
+                snapshot.forEach(doc => {
+                    state.friends.push(doc.id);
+                });
+                renderFriendsList();
+                renderChatFriendsList();
+            });
+        }
+
+        // --- Initialization ---
+        function initializeApp() {
+            const savedUser = localStorage.getItem('yosam_user');
+            if (savedUser) {
+                state.currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        // --- View Management ---
+        function showLogin() {
+            loginScreen.classList.remove('hidden');
+            app.classList.add('hidden');
+            chatSidebar.classList.add('hidden');
+        }
+
+        function showApp() {
+            loginScreen.classList.add('hidden');
+            app.classList.remove('hidden');
+            chatSidebar.classList.remove('hidden');
+            updateHeaderUI(state.currentUser);
+            setupFirebaseListeners();
+        }
+
+        function showView(viewName, userId = null) {
+            if (userId) {
+                viewedProfileUserId = userId;
+            }
+            if (viewName === 'feed') {
+                feedView.style.display = 'block';
+                profileView.style.display = 'none';
+            } else if (viewName === 'profile') {
+                feedView.style.display = 'none';
+                profileView.style.display = 'block';
+                renderProfilePage();
+            }
+        }
+        
+        function goToProfile() {
+            if (state.currentUser) {
+                showView('profile', state.currentUser.id);
+            }
+        }
+
+        // --- Login/Logout Logic ---
+        profilePicInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    profilePicPreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        loginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const profilePicFile = profilePicInput.files[0];
+
+            if (username) {
+                const userRef = db.collection('users').where('username', '==', username);
+                userRef.get().then(snapshot => {
+                    if (!snapshot.empty) {
+                        // User exists, log them in
+                        const userData = snapshot.docs[0].data();
+                        state.currentUser = { id: snapshot.docs[0].id, ...userData };
+                        localStorage.setItem('yosam_user', JSON.stringify(state.currentUser));
+                        showApp();
+                    } else {
+                        // New user, create account
+                        if (profilePicFile) {
+                            const storageRef = storage.ref(`profilePics/${Date.now()}`);
+                            storageRef.put(profilePicFile).then(snapshot => {
+                                snapshot.ref.getDownloadURL().then(url => {
+                                    db.collection('users').add({ username, profilePic: url })
+                                        .then(docRef => {
+                                            state.currentUser = { id: docRef.id, username, profilePic: url };
+                                            localStorage.setItem('yosam_user', JSON.stringify(state.currentUser));
+                                            showApp();
+                                        });
+                                });
+                            });
+                        } else {
+                            db.collection('users').add({ username })
+                                .then(docRef => {
+                                    state.currentUser = { id: docRef.id, username };
+                                    localStorage.setItem('yosam_user', JSON.stringify(state.currentUser));
+                                    showApp();
+                                });
+                        }
+                    }
+                });
+            }
+        });
+
+        function updateHeaderUI(user) {
+            displayUsername.textContent = user.username;
+            const avatarHtml = user.profilePic ? `<img src="${user.profilePic}" alt="Profile">` : user.username[0].toUpperCase();
+            headerAvatar.innerHTML = avatarHtml;
+            createPostAvatar.innerHTML = avatarHtml;
+        }
+
+        function logout() {
+            localStorage.removeItem('yosam_user');
+            state.currentUser = null;
+            showLogin();
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            profilePicInput.value = '';
+            profilePicPreview.innerHTML = '<i class="fa-solid fa-user fa-2x" style="color: #aaa;"></i>';
+        }
+
+        // --- Profile Page Logic ---
+        function renderProfilePage() {
+            if (!viewedProfileUserId) return;
+            
+            db.collection('users').doc(viewedProfileUserId).get().then(doc => {
+                const user = { id: doc.id, ...doc.data() };
+                profilePageName.textContent = user.username;
+                const avatarHtml = user.profilePic ? `<img src="${user.profilePic}" alt="Profile">` : user.username[0].toUpperCase();
+                profilePageAvatar.innerHTML = avatarHtml;
+                if (user.coverPic) {
+                    profilePageCover.style.backgroundImage = `url(${user.coverPic})`;
+                }
+
+                if (user.id !== state.currentUser.id && !state.friends.includes(user.id)) {
+                    addFriendBtn.style.display = 'block';
+                    addFriendBtn.onclick = () => sendFriendRequest(user.id);
+                } else {
+                    addFriendBtn.style.display = 'none';
+                }
+
+                renderProfilePosts();
+            });
+        }
+
+        function updateProfilePic(event) {
+            const file = event.target.files[0];
+            if (file && state.currentUser) {
+                const storageRef = storage.ref(`profilePics/${state.currentUser.id}`);
+                storageRef.put(file).then(snapshot => {
+                    snapshot.ref.getDownloadURL().then(url => {
+                        db.collection('users').doc(state.currentUser.id).update({ profilePic: url });
+                        state.currentUser.profilePic = url;
+                        localStorage.setItem('yosam_user', JSON.stringify(state.currentUser));
+                        renderProfilePage();
+                        updateHeaderUI(state.currentUser);
+                    });
+                });
+            }
+        }
+
+        function updateCoverPhoto(event) {
+            const file = event.target.files[0];
+            if (file && state.currentUser) {
+                const storageRef = storage.ref(`coverPics/${state.currentUser.id}`);
+                storageRef.put(file).then(snapshot => {
+                    snapshot.ref.getDownloadURL().then(url => {
+                        db.collection('users').doc(state.currentUser.id).update({ coverPic: url });
+                        profilePageCover.style.backgroundImage = `url(${url})`;
+                    });
+                });
+            }
+        }
+        
+        function renderProfilePosts() {
+            profilePostsContainer.innerHTML = '';
+            const userPosts = state.posts.filter(p => p.authorId === viewedProfileUserId);
+            if (userPosts.length === 0) {
+                profilePostsContainer.innerHTML = "<p>لا توجد منشورات لعرضها بعد.</p>";
+                return;
+            }
+            userPosts.forEach(post => {
+                profilePostsContainer.appendChild(createPostElement(post));
+            });
+        }
+        
+        function switchProfileTab(tab) {
+            document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // --- Friends & Requests Logic ---
+        function renderFriendsList() {
+            friendsListWidget.innerHTML = '';
+            if(state.friends.length === 0) {
+                friendsListWidget.innerHTML = "<p>لا يوجد أصدقاء بعد.</p>";
+                return;
+            }
+            state.friends.forEach(friendId => {
+                db.collection('users').doc(friendId).get().then(doc => {
+                    const friend = { id: doc.id, ...doc.data() };
+                    const li = document.createElement('li');
+                    const avatarHtml = friend.profilePic ? `<img src="${friend.profilePic}">` : friend.username[0].toUpperCase();
+                    li.innerHTML = `
+                        <div class="friend-avatar">${avatarHtml}</div>
+                        <span class="friend-name">${friend.username}</span>
+                        <div class="online-indicator"></div>
+                    `;
+                    li.onclick = () => showView('profile', friend.id);
+                    friendsListWidget.appendChild(li);
+                });
+            });
+        }
+
+        function renderFriendRequests() {
+            requestsListWidget.innerHTML = '';
+            if (state.friendRequests.length === 0) {
+                requestsListWidget.innerHTML = "<p>لا توجد طلبات جديدة.</p>";
+                friendsRequestBadge.classList.add('hidden');
+                return;
+            }
+            
+            friendsRequestBadge.textContent = state.friendRequests.length;
+            friendsRequestBadge.classList.remove('hidden');
+
+            state.friendRequests.forEach(req => {
+                db.collection('users').doc(req.from).get().then(doc => {
+                    const fromUser = { id: doc.id, ...doc.data() };
+                    const div = document.createElement('div');
+                    div.className = 'request-item';
+                    const avatarHtml = fromUser.profilePic ? `<img src="${fromUser.profilePic}">` : fromUser.username[0].toUpperCase();
+                    div.innerHTML = `
+                        <div class="request-info">
+                            <div class="request-avatar">${avatarHtml}</div>
+                            <span>${fromUser.username}</span>
+                        </div>
+                        <div class="request-actions">
+                            <button class="btn btn-success" onclick="acceptRequest('${req.id}', '${req.from}')">قبول</button>
+                            <button class="btn btn-danger" onclick="declineRequest('${req.id}')">رفض</button>
+                        </div>
+                    `;
+                    requestsListWidget.appendChild(div);
+                });
+            });
+        }
+        
+        function sendFriendRequest(toUserId) {
+            db.collection('friendRequests').add({
+                from: state.currentUser.id,
+                to: toUserId,
+                timestamp: new Date()
+            }).then(() => {
+                alert("تم إرسال طلب الصداقة!");
+                addFriendBtn.style.display = 'none';
+            });
+        }
+
+        function acceptRequest(requestId, fromUserId) {
+            const batch = db.batch();
+            
+            const currentUserFriendRef = db.collection('users').doc(state.currentUser.id).collection('friends').doc(fromUserId);
+            batch.set(currentUserFriendRef, {});
+
+            const senderFriendRef = db.collection('users').doc(fromUserId).collection('friends').doc(state.currentUser.id);
+            batch.set(senderFriendRef, {});
+
+            const requestRef = db.collection('friendRequests').doc(requestId);
+            batch.delete(requestRef);
+
+            batch.commit().then(() => {
+                console.log("Friend request accepted!");
+            });
+        }
+
+        function declineRequest(requestId) {
+            db.collection('friendRequests').doc(requestId).delete().then(() => {
+                console.log("Friend request declined!");
+            });
+        }
+
+        // --- Search Logic ---
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if (query.length > 0) {
+                db.collection('users').where('username', '>=', query).where('username', '<=', query + '\uf8ff').get().then(snapshot => {
+                    searchResults.innerHTML = '';
+                    snapshot.forEach(doc => {
+                        const user = { id: doc.id, ...doc.data() };
+                        if (user.id !== state.currentUser.id) {
+                            const div = document.createElement('div');
+                            div.className = 'search-result-item';
+                            const avatarHtml = user.profilePic ? `<img src="${user.profilePic}" style="width:30px; height:30px; border-radius:50%;">` : user.username[0].toUpperCase();
+                            div.innerHTML = `${avatarHtml} ${user.username}`;
+                            div.onclick = () => {
+                                showView('profile', user.id);
+                                searchResults.classList.add('hidden');
+                                searchInput.value = '';
+                            };
+                            searchResults.appendChild(div);
+                        }
+                    });
+                    searchResults.classList.remove('hidden');
+                });
+            } else {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-bar')) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        // --- Chat Logic ---
+        function renderChatFriendsList() {
+            chatFriendsList.innerHTML = '';
+            if(state.friends.length === 0) {
+                chatFriendsList.innerHTML = "<p style='padding:10px; text-align:center;'>لا يوجد أصدقاء للدردشة.</p>";
+                return;
+            }
+            state.friends.forEach(friendId => {
+                db.collection('users').doc(friendId).get().then(doc => {
+                    const friend = { id: doc.id, ...doc.data() };
+                    const div = document.createElement('div');
+                    div.className = 'chat-friend-item';
+                    div.onclick = () => openChatWindow(friend);
+                    const avatarHtml = friend.profilePic ? `<img src="${friend.profilePic}">` : friend.username[0].toUpperCase();
+                    div.innerHTML = `
+                        <div class="chat-friend-avatar">${avatarHtml}</div>
+                        <div class="chat-friend-info">
+                            <div class="chat-friend-name">${friend.username}</div>
+                            <div class="chat-friend-status">متصل الآن</div>
+                        </div>
+                    `;
+                    chatFriendsList.appendChild(div);
+                });
+            });
+        }
+
+        function openChatWindow(friend) {
+            activeChatFriendId = friend.id;
+            document.querySelectorAll('.chat-friend-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (!state.chats[friend.id]) {
+                state.chats[friend.id] = [];
+                db.collection('chats').where('users', 'array-contains', state.currentUser.id).onSnapshot(snapshot => {
+                    snapshot.forEach(doc => {
+                        const chatData = doc.data();
+                        if ((chatData.user1 === state.currentUser.id && chatData.user2 === friend.id) ||
+                            (chatData.user1 === friend.id && chatData.user2 === state.currentUser.id)) {
+                            state.chats[friend.id] = chatData.messages || [];
+                            renderMessages(friend.id);
+                        }
+                    });
+                });
+            }
+
+            let chatWindow = document.getElementById(`chat-${friend.id}`);
+            if (chatWindow) {
+                chatWindow.style.zIndex = 1002;
+                return;
+            }
+
+            chatWindow = document.createElement('div');
+            chatWindow.id = `chat-${friend.id}`;
+            chatWindow.className = 'chat-window';
+            chatWindow.style.left = `${20 + (Object.keys(state.chats).length - 1) * 330}px`;
+            
+            const avatarHtml = friend.profilePic ? `<img src="${friend.profilePic}" style="width:25px; height:25px; border-radius:50%; vertical-align:middle;">` : '';
+            chatWindow.innerHTML = `
+                <div class="chat-window-header">
+                    <span>${avatarHtml} ${friend.username}</span>
+                    <i class="fa-solid fa-xmark" onclick="closeChatWindow('${friend.id}')" style="cursor: pointer;"></i>
+                </div>
+                <div class="chat-window-messages" id="chat-messages-${friend.id}"></div>
+                <div class="chat-window-input">
+                    <input type="text" placeholder="اكتب رسالة..." id="chat-input-${friend.id}" onkeypress="handleChatKeypress(event, '${friend.id}')">
+                    <button onclick="sendMessage('${friend.id}')"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            `;
+            chatWindowContainer.appendChild(chatWindow);
+            renderMessages(friend.id);
+        }
+
+        function closeChatWindow(friendId) {
+            const chatWindow = document.getElementById(`chat-${friendId}`);
+            if (chatWindow) {
+                chatWindow.remove();
+            }
+            if (activeChatFriendId === friendId) {
+                activeChatFriendId = null;
+            }
+        }
+
+        function sendMessage(friendId) {
+            const input = document.getElementById(`chat-input-${friendId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const message = {
+                text: text,
+                senderId: state.currentUser.id,
+                timestamp: new Date()
+            };
+
+            const chatQuery = db.collection('chats').where('users', 'array-contains', state.currentUser.id);
+            chatQuery.get().then(snapshot => {
+                let chatDoc = null;
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if ((data.user1 === state.currentUser.id && data.user2 === friendId) ||
+                        (data.user1 === friendId && data.user2 === state.currentUser.id)) {
+                        chatDoc = doc;
+                    }
+                });
+
+                if (chatDoc) {
+                    db.collection('chats').doc(chatDoc.id).update({
+                        messages: firebase.firestore.FieldValue.arrayUnion(message)
+                    });
+                } else {
+                    db.collection('chats').add({
+                        user1: state.currentUser.id,
+                        user2: friendId,
+                        users: [state.currentUser.id, friendId],
+                        messages: [message]
+                    });
+                }
+            });
+            
+            input.value = '';
+        }
+
+        function handleChatKeypress(event, friendId) {
+            if (event.key === 'Enter') {
+                sendMessage(friendId);
+            }
+        }
+
+        function renderMessages(friendId) {
+            const messagesContainer = document.getElementById(`chat-messages-${friendId}`);
+            if (!messagesContainer) return;
+            
+            messagesContainer.innerHTML = '';
+            const messages = state.chats[friendId] || [];
+            
+            messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${msg.senderId === state.currentUser.id ? 'sent' : 'received'}`;
+                messageDiv.textContent = msg.text;
+                messagesContainer.appendChild(messageDiv);
+            });
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // --- Post Logic ---
+        function addPost() {
+            const postText = document.getElementById('postText').value;
+            const postImageFile = document.getElementById('postImage').files[0];
+            const postVideoFile = document.getElementById('postVideo').files[0];
+            const audience = document.getElementById('postAudience').value;
+
+            if (!postText && !postImageFile && !postVideoFile) {
+                alert("الرجاء كتابة شيء ما أو إضافة صورة/فيديو!");
+                return;
+            }
+            
+            const newPost = {
+                authorId: state.currentUser.id,
+                authorName: state.currentUser.username,
+                authorAvatar: state.currentUser.profilePic,
+                content: postText,
+                mediaUrl: null,
+                mediaType: null,
+                audience: audience,
+                likes: 0,
+                kabsa: 0,
+                gems: 0,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            const finalizeAddPost = (post) => {
+                db.collection('posts').add(post).then(() => {
+                    console.log("Post added successfully!");
+                    document.getElementById('postText').value = '';
+                    document.getElementById('postImage').value = '';
+                    document.getElementById('postVideo').value = '';
+                });
+            };
+
+            if (postImageFile) {
+                const storageRef = storage.ref(`postImages/${Date.now()}`);
+                storageRef.put(postImageFile).then(snapshot => {
+                    snapshot.ref.getDownloadURL().then(url => {
+                        newPost.mediaUrl = url;
+                        newPost.mediaType = 'image';
+                        finalizeAddPost(newPost);
+                    });
+                });
+            } else if (postVideoFile) {
+                const storageRef = storage.ref(`postVideos/${Date.now()}`);
+                storageRef.put(postVideoFile).then(snapshot => {
+                    snapshot.ref.getDownloadURL().then(url => {
+                        newPost.mediaUrl = url;
+                        newPost.mediaType = 'video';
+                        finalizeAddPost(newPost);
+                    });
+                });
+            } else {
+                finalizeAddPost(newPost);
+            }
+        }
+
+        function renderAllPosts() {
+            postsContainer.innerHTML = '';
+            const visiblePosts = state.posts.filter(post => {
+                if (post.audience === 'public') return true;
+                if (post.audience === 'private' && post.authorId === state.currentUser.id) return true;
+                if (post.audience === 'friends' && (state.friends.includes(post.authorId) || post.authorId === state.currentUser.id)) return true;
+                return false;
+            });
+
+            if (visiblePosts.length === 0) {
+                postsContainer.innerHTML = "<p>لا توجد منشورات لعرضها.</p>";
+                return;
+            }
+
+            visiblePosts.forEach(post => {
+                postsContainer.appendChild(createPostElement(post));
+            });
+        }
+
+        function createPostElement(post) {
+            const postDiv = document.createElement('div');
+            postDiv.className = 'post';
+            postDiv.dataset.postId = post.id;
+            
+            const avatarHtml = post.authorAvatar ? `<img src="${post.authorAvatar}" alt="Profile">` : post.authorName[0].toUpperCase();
+            
+            let mediaHtml = '';
+            if (post.mediaUrl) {
+                if (post.mediaType === 'image') {
+                    mediaHtml = `<img src="${post.mediaUrl}" alt="Post image">`;
+                } else if (post.mediaType === 'video') {
+                    mediaHtml = `<video controls><source src="${post.mediaUrl}" type="video/mp4">متصفحك لا يدعم الفيديو.</video>`;
+                }
+                mediaHtml = `<div class="post-media-container">${mediaHtml}</div>`;
+            }
+
+            postDiv.innerHTML = `
+                <div class="post-header">
+                    <div class="post-avatar">${avatarHtml}</div>
+                    <div class="post-info">
+                        <div class="post-author" onclick="showView('profile', '${post.authorId}')">${post.authorName}</div>
+                        <div class="post-time">${post.timestamp ? post.timestamp.toDate().toLocaleString() : 'الآن'}</div>
+                    </div>
+                </div>
+                <div class="post-content">
+                    <p>${post.content}</p>
+                    ${mediaHtml}
+                </div>
+                <div class="post-actions">
+                    <button class="action-btn like-btn" onclick="toggleLike(this, '${post.id}')">
+                        <i class="fa-solid fa-thumbs-up"></i>
+                        <span class="count">${post.likes}</span>
+                    </button>
+                    <button class="action-btn kabsa-btn" onclick="doKabsa(this, '${post.id}')">
+                        <i class="fa-solid fa-hand-fist"></i>
+                        <span class="count">${post.kabsa}</span>
+                    </button>
+                </div>
+                <div class="kabsa-info" style="display: ${post.gems > 0 ? 'block' : 'none'};">
+                    الجواهر الذهبية: <span class="gems-count">${post.gems}</span>
+                </div>
+            `;
+            return postDiv;
+        }
+
+        function toggleLike(button, postId) {
+            const likeSound = document.getElementById('likeSound');
+            likeSound.currentTime = 0;
+            likeSound.play().catch(e => console.log("Audio play failed:", e));
+
+            button.classList.toggle('liked');
+            const countSpan = button.querySelector('.count');
+            const postRef = db.collection('posts').doc(postId);
+            
+            db.runTransaction(transaction => {
+                return transaction.get(postRef).then(doc => {
+                    if (!doc.exists) {
+                        throw "Document does not exist!";
+                    }
+                    const newLikes = button.classList.contains('liked') ? firebase.firestore.FieldValue.increment(1) : firebase.firestore.FieldValue.increment(-1);
+                    transaction.update(postRef, { likes: newLikes });
+                    return doc.data().likes + (button.classList.contains('liked') ? 1 : -1);
+                });
+            }).then(newLikes => {
+                countSpan.textContent = newLikes;
+            });
+        }
+
+        function doKabsa(button, postId) {
+            const kabsaSound = document.getElementById('kabsaSound');
+            kabsaSound.currentTime = 0;
+            kabsaSound.play().catch(e => console.log("Audio play failed:", e));
+            
+            const postRef = db.collection('posts').doc(postId);
+            
+            db.runTransaction(transaction => {
+                return transaction.get(postRef).then(doc => {
+                    if (!doc.exists) {
+                        throw "Document does not exist!";
+                    }
+                    const currentKabsa = doc.data().kabsa || 0;
+                    const newKabsa = currentKabsa + 1;
+                    let gems = 0;
+                    if (newKabsa >= 100) {
+                        const base = 100;
+                        let multiplier = 1;
+                        while (newKabsa >= base * multiplier * 2) {
+                            multiplier *= 2;
+                        }
+                        gems = 5 * multiplier;
+                    }
+                    transaction.update(postRef, { kabsa: newKabsa, gems: gems });
+                    return { newKabsa, gems };
+                });
+            }).then(({ newKabsa, gems }) => {
+                button.querySelector('.count').textContent = newKabsa;
+                button.classList.add('kabsa-active');
+                const kabsaInfo = button.closest('.post').querySelector('.kabsa-info');
+                const gemsCountSpan = button.closest('.post').querySelector('.gems-count');
+                kabsaInfo.style.display = 'block';
+                gemsCountSpan.textContent = gems;
+            });
+        }
+        
+        // --- Start the app ---
+        initializeApp();
+    </script>
+</body>
+</html>
